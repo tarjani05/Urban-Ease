@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Browse Services — Urban Ease{% endblock %}
+{% block content %}
+
+<section class="services-hero">
+  <div class="wrap">
+    <h1>Find the right service for the job</h1>
+    <p>Search by task or browse by category — every listing shows exactly what's included and starting price.</p>
+    <form class="search-bar" method="GET" action="{{ url_for('services') }}">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+      <input type="text" name="q" value="{{ search }}" placeholder="Try 'deep cleaning' or 'leak repair'…">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="filter-row">
+      <a href="{{ url_for('services', q=search) }}" class="filter-chip {{ 'is-active' if not active_category }}">All categories</a>
+      {% for cat in categories %}
+        <a href="{{ url_for('services', category=cat.slug, q=search) }}"
+           class="filter-chip {{ 'is-active' if active_category == cat.slug }}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+
+    {% if services %}
+    <div class="service-list">
+      {% for s in services %}
+      <a href="{{ url_for('service_workers', slug=s.slug) }}" class="service-card">
+        <div class="service-card-top">
+          <span class="service-tag">{{ s.category_name }}</span>
+          <span class="rating-pill">{{ s.worker_count }} pro{{ 's' if s.worker_count != 1 }}</span>
+        </div>
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.description }}</p>
+        <div class="service-card-foot">
+          <div class="service-price">₹{{ '%.2f'|format(s.base_price) }} <span>starting</span></div>
+          <span class="btn btn-ghost" style="padding:8px 16px;font-size:13px;">Compare pros →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No services matched your search</h3>
+      <p>Try a different keyword or browse all categories above.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

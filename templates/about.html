@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}About Urban Ease{% endblock %}
+{% block content %}
+
+<section class="about-hero">
+  <div class="wrap">
+    <span class="eyebrow">Our mission</span>
+    <h1>Home services shouldn't feel like a gamble.</h1>
+    <p>Urban Ease was built so that finding a trustworthy local professional takes
+    minutes, not weeks of asking around. Every worker on the platform is reviewed
+    by real customers, so you always know who's walking through your door.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">What we stand for</span>
+        <h2>Built on three commitments</h2>
+      </div>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <h3>Verified professionals</h3>
+        <p>Every worker's experience, ratings and completed jobs are visible before
+        you book — no surprises, no guesswork.</p>
+      </div>
+      <div class="value-card">
+        <h3>Transparent pricing</h3>
+        <p>Hourly rates are shown upfront and your total is calculated before you
+        confirm. What you see is what you pay.</p>
+      </div>
+      <div class="value-card">
+        <h3>Full visibility</h3>
+        <p>Track every booking from request to completion in your profile, and
+        leave feedback that helps the next customer choose well.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Ready to book your first job?</h2>
+      <p>Join Urban Ease and get matched with a local professional today.</p>
+      {% if current_user %}
+        <a href="{{ url_for('services') }}" class="btn btn-primary btn-lg">Browse services</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Create your account</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

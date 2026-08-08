@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Urban Ease — Book trusted local pros in minutes{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">Now dispatching in your neighborhood</span>
+      <h1>Everyday home services, <em>booked like clockwork.</em></h1>
+      <p class="hero-sub">Urban Ease connects you with vetted local professionals for
+      cleaning, repairs, painting and more — compare real workers, pick a time, and
+      track the job from booking to done.</p>
+      <div class="hero-actions">
+        {% if current_user %}
+          <a href="{{ url_for('services') }}" class="btn btn-primary btn-lg">Browse services</a>
+        {% else %}
+          <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Get started free</a>
+          <a href="{{ url_for('services') }}" class="btn btn-outline btn-lg">See all services</a>
+        {% endif %}
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>{{ stats.professionals }}+</b><span>Verified pros</span></div>
+        <div class="hero-stat"><b>{{ stats.services }}+</b><span>Services listed</span></div>
+        <div class="hero-stat"><b>{{ stats.bookings }}+</b><span>Jobs completed</span></div>
+      </div>
+    </div>
+
+    <div class="dispatch-card">
+      <div class="dispatch-head">
+        <div>
+          <b>Deep Cleaning</b><br>
+          <span class="dispatch-code">Work order</span>
+        </div>
+        <span class="dispatch-status status-confirmed">Confirmed</span>
+      </div>
+      <div class="dispatch-rows">
+        <div class="dispatch-row"><span>Date</span><span>Thu, 10:00 AM</span></div>
+        <div class="dispatch-row"><span>Duration</span><span>3 hours</span></div>
+        <div class="dispatch-row"><span>Total</span><span>₹89.00</span></div>
+      </div>
+      <div class="dispatch-worker">
+        <div class="avatar">PN</div>
+        <div>
+          <b style="font-size:14px;">Priya Nandan</b><br>
+          <span style="font-size:12.5px;color:var(--text-mute);">4.8 ★ · 268 jobs completed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">What you need, sorted by trade</span>
+        <h2>Browse services by category</h2>
+      </div>
+      <a href="{{ url_for('services') }}" class="btn btn-ghost">View all services →</a>
+    </div>
+    <div class="category-grid">
+      {% for cat in categories %}
+      <a href="{{ url_for('services', category=cat.slug) }}" class="category-card">
+        <div class="category-icon">{{ icon(cat.icon, 22) }}</div>
+        <h3>{{ cat.name }}</h3>
+        <p>{{ cat.description }}</p>
+        <span class="cat-count">Explore →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">Four steps, start to finish</span>
+        <h2>How Urban Ease works</h2>
+      </div>
+    </div>
+    <div class="route">
+      <div class="route-step">
+        <div class="route-num">01</div>
+        <h3>Search a service</h3>
+        <p>Tell us what you need — from a leaky tap to a full home clean.</p>
+      </div>
+      <div class="route-step">
+        <div class="route-num">02</div>
+        <h3>Compare local pros</h3>
+        <p>See ratings, experience and hourly rates side by side, and pick your fit.</p>
+      </div>
+      <div class="route-step">
+        <div class="route-num">03</div>
+        <h3>Book a time slot</h3>
+        <p>Choose a date, add your address and any notes — confirmed in seconds.</p>
+      </div>
+      <div class="route-step">
+        <div class="route-num">04</div>
+        <h3>Track & review</h3>
+        <p>Follow the job status in your profile and leave feedback once it's done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">Top-rated this month</span>
+        <h2>Meet a few of our pros</h2>
+      </div>
+      <a href="{{ url_for('services') }}" class="btn btn-ghost">Browse all pros →</a>
+    </div>
+    <div class="worker-grid">
+      {% for w in top_workers %}
+      <div class="worker-card">
+        <div class="avatar">{{ w.full_name[:1] }}{{ w.full_name.split(' ')[1][:1] if w.full_name.split(' ')|length > 1 else '' }}</div>
+        <h4>{{ w.full_name }}</h4>
+        <div class="worker-meta">{{ w.years_experience }} yrs experience</div>
+        <div class="rating-pill">{{ icon('star', 13) }} {{ w.rating }} · {{ w.jobs_completed }} jobs</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2>Your next job, dispatched today.</h2>
+      <p>Create a free account and book your first Urban Ease professional in under two minutes.</p>
+      {% if current_user %}
+        <a href="{{ url_for('services') }}" class="btn btn-primary btn-lg">Browse services</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">Sign up free</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

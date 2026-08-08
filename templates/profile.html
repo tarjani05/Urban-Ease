@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My Bookings — Urban Ease{% endblock %}
+{% block content %}
+
+<section class="profile-header">
+  <div class="wrap profile-header-inner">
+    <div class="avatar avatar-lg" style="background:var(--accent);color:var(--ink);">{{ user.full_name[:1] }}</div>
+    <div>
+      <h1>{{ user.full_name }}</h1>
+      <p>{{ user.email }} {{ '· ' + user.phone if user.phone }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="profile-body wrap">
+  <div class="summary-strip">
+    <div class="summary-tile"><b>{{ summary.total }}</b><span>Total bookings</span></div>
+    <div class="summary-tile"><b>{{ summary.upcoming }}</b><span>Upcoming jobs</span></div>
+    <div class="summary-tile"><b>{{ summary.completed }}</b><span>Completed jobs</span></div>
+  </div>
+
+  <div class="profile-tabs">
+    <button class="profile-tab is-active" data-tab="upcoming" onclick="showTab('upcoming')">Upcoming</button>
+    <button class="profile-tab" data-tab="past" onclick="showTab('past')">Past &amp; cancelled</button>
+  </div>
+
+  <div id="tab-upcoming">
+    {% if upcoming %}
+      {% for b in upcoming %}
+      <div class="booking-row">
+        <div class="avatar">{{ b.worker_name[:1] }}</div>
+        <div class="booking-row-info">
+          <b>{{ b.service_name }}</b>
+          <span>{{ b.worker_name }} · {{ b.ticket_code }} · {{ b.address }}</span>
+        </div>
+        <div class="booking-row-date"><b>{{ b.date_display }}</b><span>{{ b.time_display }}</span></div>
+        <span class="dispatch-status status-{{ b.status }}">{{ b.status.replace('_',' ') }}</span>
+        <div class="booking-actions">
+          {% if b.status in ['pending','confirmed'] %}
+          <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.id) }}" class="js-confirm-cancel">
+            <button type="submit" class="btn btn-danger" style="padding:8px 16px;font-size:13px;">Cancel</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No upcoming bookings</h3>
+        <p>Ready for your next job? <a href="{{ url_for('services') }}" style="color:var(--ink);font-weight:600;">Browse services →</a></p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div id="tab-past" style="display:none;">
+    {% if past %}
+      {% for b in past %}
+      <div class="booking-row" style="grid-template-columns:auto 1fr auto auto;">
+        <div class="avatar">{{ b.worker_name[:1] }}</div>
+        <div class="booking-row-info">
+          <b>{{ b.service_name }}</b>
+          <span>{{ b.worker_name }} · {{ b.ticket_code }}</span>
+          {% if b.status == 'completed' and not b.reviewed %}
+          <div class="review-box">
+            <form method="POST" action="{{ url_for('submit_review', booking_id=b.id) }}">
+              <div class="stars">
+                {% for i in range(5,0,-1) %}
+                <input type="radio" name="rating" id="star{{ b.id }}{{ i }}" value="{{ i }}" {{ 'checked' if i == 5 }}>
+                <label for="star{{ b.id }}{{ i }}">★</label>
+                {% endfor %}
+              </div>
+              <input type="text" name="comment" placeholder="Leave a quick note about this job (optional)" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;margin-bottom:8px;">
+              <button type="submit" class="btn btn-dark" style="padding:7px 14px;font-size:12.5px;">Submit review</button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        <div class="booking-row-date"><b>{{ b.date_display }}</b><span>{{ b.time_display }}</span></div>
+        <span class="dispatch-status status-{{ b.status }}">{{ b.status.replace('_',' ') }}</span>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state">
+        <h3>No past bookings yet</h3>
+        <p>Completed and cancelled jobs will show up here.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showTab(name){
+  document.getElementById('tab-upcoming').style.display = name === 'upcoming' ? 'block' : 'none';
+  document.getElementById('tab-past').style.display = name === 'past' ? 'block' : 'none';
+  document.querySelectorAll('.profile-tab').forEach(function(btn){
+    btn.classList.toggle('is-active', btn.dataset.tab === name);
+  });
+}
+</script>
+{% endblock %}

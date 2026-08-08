@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ service.name }} — Urban Ease{% endblock %}
+{% block content %}
+
+<section class="service-banner">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="{{ url_for('services') }}">Services</a> ·
+      <a href="{{ url_for('services', category=service.category_slug) }}">{{ service.category_name }}</a>
+    </div>
+    <h1>{{ service.name }}</h1>
+    <p style="color:var(--text-mute);margin-top:10px;max-width:600px;">{{ service.description }}</p>
+    <div class="service-banner-meta">
+      <div><b>₹{{ '%.2f'|format(service.base_price) }}</b>Starting price</div>
+      <div><b>{{ service.duration_minutes }} min</b>Typical duration</div>
+      <div><b>{{ workers|length }}</b>Pros available</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="sort-row">
+      <h2 style="font-size:20px;">Choose your professional</h2>
+      <form method="GET">
+        <label for="sort" style="font-size:13px;color:var(--text-mute);">Sort by</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+          <option value="rating" {{ 'selected' if sort == 'rating' }}>Highest rated</option>
+          <option value="price_low" {{ 'selected' if sort == 'price_low' }}>Price: low to high</option>
+          <option value="price_high" {{ 'selected' if sort == 'price_high' }}>Price: high to low</option>
+          <option value="experience" {{ 'selected' if sort == 'experience' }}>Most experienced</option>
+        </select>
+      </form>
+    </div>
+
+    {% if workers %}
+    <div class="pro-list">
+      {% for w in workers %}
+      <div class="pro-card">
+        <div class="avatar avatar-lg">{{ w.full_name[:1] }}{{ w.full_name.split(' ')[1][:1] if w.full_name.split(' ')|length > 1 else '' }}</div>
+        <div>
+          <div class="pro-name-row">
+            <h3>{{ w.full_name }}</h3>
+            <span class="rating-pill">{{ icon('star', 13) }} {{ w.rating }}</span>
+          </div>
+          <p class="pro-bio">{{ w.bio }}</p>
+          <div class="pro-stats">
+            <div class="pro-stat"><b>{{ w.years_experience }} yrs</b>Experience</div>
+            <div class="pro-stat"><b>{{ w.jobs_completed }}</b>Jobs completed</div>
+            <div class="pro-stat"><b>₹{{ '%.2f'|format(w.price_per_hour) }}/hr</b>Rate</div>
+          </div>
+        </div>
+        <div class="pro-action">
+          <div class="pro-price">₹{{ '%.2f'|format(w.price_per_hour * service.duration_minutes / 60) }}<span> est. total</span></div>
+          <a href="{{ url_for('book_service', worker_id=w.id, service_id=service.id) }}" class="btn btn-primary">Book now</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>No pros currently offer this service</h3>
+      <p>Check back soon, or browse a different service.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

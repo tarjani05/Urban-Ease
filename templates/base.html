@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Urban Ease — Local services, dispatched right{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="{{ url_for('home') }}" class="brand">
+      <span class="brand-mark">UE</span>
+      <span class="brand-name">Urban Ease</span>
+    </a>
+    <nav class="main-nav">
+      <a href="{{ url_for('home') }}" class="{{ 'is-active' if request.endpoint == 'home' }}">Home</a>
+      <a href="{{ url_for('services') }}" class="{{ 'is-active' if request.endpoint in ['services','service_workers'] }}">Services</a>
+      <a href="{{ url_for('about') }}" class="{{ 'is-active' if request.endpoint == 'about' }}">About</a>
+      {% if current_user %}
+        <a href="{{ url_for('profile') }}" class="{{ 'is-active' if request.endpoint == 'profile' }}">My Bookings</a>
+      {% endif %}
+    </nav>
+    <div class="header-actions">
+      {% if current_user %}
+        <span class="header-user">Hi, {{ current_user.full_name.split(' ')[0] }}</span>
+        <a href="{{ url_for('signout') }}" class="btn btn-ghost">Sign out</a>
+      {% else %}
+        <a href="{{ url_for('signin') }}" class="btn btn-ghost">Sign in</a>
+        <a href="{{ url_for('signup') }}" class="btn btn-primary">Get started</a>
+      {% endif %}
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mobileNav">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('services') }}">Services</a>
+      <a href="{{ url_for('about') }}">About</a>
+      {% if current_user %}
+        <a href="{{ url_for('profile') }}">My Bookings</a>
+        <a href="{{ url_for('signout') }}">Sign out</a>
+      {% else %}
+        <a href="{{ url_for('signin') }}">Sign in</a>
+        <a href="{{ url_for('signup') }}">Get started</a>
+      {% endif %}
+  </nav>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack wrap">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark">UE</span>
+      <span class="brand-name">Urban Ease</span>
+      <p>Local professionals, booked in minutes. Cleaning, repairs and everyday
+      home services — dispatched to your door.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="{{ url_for('services') }}">Browse services</a>
+      <a href="{{ url_for('signup') }}">Create an account</a>
+      <a href="{{ url_for('about') }}">About Urban Ease</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="{{ url_for('services', category='cleaning') }}">Home Cleaning</a>
+      <a href="{{ url_for('services', category='plumbing') }}">Plumbing</a>
+      <a href="{{ url_for('services', category='electrical') }}">Electrical</a>
+      <a href="{{ url_for('services', category='painting') }}">Painting</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help center</a>
+      <a href="#">Trust &amp; safety</a>
+      <a href="#">Contact us</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>&copy; {{ current_year }} Urban Ease. All rights reserved.</span>
+    <span class="footer-tag">Work orders dispatched daily, on time.</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

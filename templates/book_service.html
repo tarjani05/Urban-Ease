@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Book {{ worker.full_name }} — Urban Ease{% endblock %}
+{% block content %}
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="breadcrumb">
+      <a href="{{ url_for('services') }}">Services</a> ·
+      <a href="{{ url_for('service_workers', slug=service.slug) }}">{{ service.name }}</a> · Book
+    </div>
+    <h1 style="font-size:28px;margin-bottom:28px;">Confirm your booking</h1>
+
+    <div class="booking-layout">
+      <div class="booking-form-card">
+        <form method="POST" novalidate>
+          <div class="field">
+            <label for="booking_date">Service date</label>
+            <input type="date" id="booking_date" name="booking_date" min="{{ min_date }}" max="{{ max_date }}"
+                   value="{{ form.booking_date if form else '' }}" required>
+          </div>
+
+          <div class="field">
+            <label for="booking_time">Time slot</label>
+            <select id="booking_time" name="booking_time" required>
+              <option value="">Select a time…</option>
+              {% for t in ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"] %}
+              <option value="{{ t }}" {{ 'selected' if form and form.booking_time == t }}>
+                {{ t }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="address">Service address</label>
+            <input type="text" id="address" name="address" placeholder="Where should {{ worker.full_name.split(' ')[0] }} come?"
+                   value="{{ form.address if form else (current_user.address or '') }}" required>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes for your pro (optional)</label>
+            <textarea id="notes" name="notes" rows="4" placeholder="Gate code, parking instructions, specific areas to focus on…">{{ form.notes if form else '' }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Confirm booking</button>
+        </form>
+      </div>
+
+      <aside class="summary-card">
+        <h4>Booking summary</h4>
+        <div class="summary-row"><span>Service</span><span>{{ service.name }}</span></div>
+        <div class="summary-row"><span>Category</span><span>{{ service.category_name }}</span></div>
+        <div class="summary-row"><span>Professional</span><span>{{ worker.full_name }}</span></div>
+        <div class="summary-row"><span>Rate</span><span>₹{{ '%.2f'|format(worker.price_per_hour) }}/hr</span></div>
+        <div class="summary-row"><span>Est. duration</span><span>{{ service.duration_minutes }} min</span></div>
+        <div class="summary-total"><span>Estimated total</span>
+          <span>₹{{ '%.2f'|format(worker.price_per_hour * service.duration_minutes / 60) }}</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

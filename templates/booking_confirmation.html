@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Booking Confirmed — Urban Ease{% endblock %}
+{% block content %}
+
+<section class="section-tight">
+  <div class="ticket-wrap wrap">
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="ticket-check">{{ icon('check', 26) }}</div>
+        <h2>Your booking is confirmed</h2>
+        <p>We've sent the details to {{ booking.worker_name }}. You can track this job anytime from your profile.</p>
+      </div>
+      <div class="ticket-perf"></div>
+      <div class="ticket-body">
+        <div class="ticket-code-row">
+          <span>Ticket</span>
+          <b>{{ booking.ticket_code }}</b>
+        </div>
+        <div class="ticket-grid">
+          <div class="ticket-field"><span>Service</span><b>{{ booking.service_name }}</b></div>
+          <div class="ticket-field"><span>Professional</span><b>{{ booking.worker_name }}</b></div>
+          <div class="ticket-field"><span>Date</span><b>{{ booking.date_display }}</b></div>
+          <div class="ticket-field"><span>Time</span><b>{{ booking.time_display }}</b></div>
+          <div class="ticket-field"><span>Address</span><b>{{ booking.address }}</b></div>
+          <div class="ticket-field"><span>Total</span><b>₹{{ '%.2f'|format(booking.total_price) }}</b></div>
+        </div>
+        <div class="ticket-actions">
+          <a href="{{ url_for('profile') }}" class="btn btn-dark btn-block">View my bookings</a>
+          <a href="{{ url_for('services') }}" class="btn btn-ghost btn-block">Book another service</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
